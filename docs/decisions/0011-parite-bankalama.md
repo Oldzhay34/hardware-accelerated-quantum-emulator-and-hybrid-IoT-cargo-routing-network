@@ -1,7 +1,7 @@
 # ADR 0011 — Statevector parite bankalama: karıştırıcıda II=2 → II=1 denemesi
 
 **Tarih**: 2026-12-13 · **Faz**: 5 · **Durum**: Önerildi — kod yazıldı; C-sim, csynth (II=1),
-cosim n=8 ve impl (WNS +0,878 ns) geçti; kart ölçümü **bekleniyor** (kullanıcı
+cosim n=8, impl (WNS +0,878 ns) ve bitstream (WNS +0,773 ns) geçti; kart ölçümü **bekleniyor** (kullanıcı
 onayı 2026-12-13, Anayasa Prensip I)
 
 > ⛔ Bu belgedeki [H] etiketli her sayı aritmetiktir, **ölçüm değildir**
@@ -147,11 +147,26 @@ Kayıt: [parite-impl_20261213_3c37015.json](../measurements/parite-impl_20261213
 - "Tekrar değerlendirilmeli mi?" ölçütlerinin üçü de (II=2, WNS<0, BRAM>187)
   tetiklenmedi.
 
+### Bitstream — 2026-12-13, `1fbf5f6` [Ö]
+
+Kayıt: [parite-bitstream_20261213_1fbf5f6.json](../measurements/parite-bitstream_20261213_1fbf5f6.json).
+`fpga/bd/build.sh` ile tam sistem (PS7 + `qir_kernel`); bankalı modüllerin BD
+içinde olduğu doğrulandı. 0 kritik uyarı, 0 hata.
+
+| | Eski bitstream `d350605` [Ö] | Parite `1fbf5f6` [Ö] | Fark |
+|---|---:|---:|---:|
+| WNS (100 MHz) | +0,776 ns | **+0,773 ns** | −0,003 |
+| WHS | +0,015 ns | +0,030 ns | +0,015 |
+| Slice LUT | 22.940 | 22.947 | +7 |
+| Slice Register | 19.973 | 19.770 | −203 |
+| BRAM Tile | 93,5 | 93,5 | 0 |
+| DSP | 33 | 33 | 0 |
+
 ### Bekleyen
 
-bitstream · kart gecikmesi ve enerjisi (protokol v1.0 / v1.3) · isteğe bağlı
-cosim n=16 (~11,5 saat). Kabul ancak **kart ölçümüyle** verilir; o zamana kadar
-durum **"Önerildi"** kalır.
+Kart gecikmesi ve enerjisi (protokol v1.0 / v1.3), aynı FCLK0 = 100 MHz ile;
+beklenen ~26 ms [H]. İsteğe bağlı cosim n=16 (~11,5 saat). Kabul ancak
+**kart ölçümüyle** verilir; o zamana kadar durum **"Önerildi"** kalır.
 
 Sonuç gelince güncellenecek belgeler: [kart-secimi §5](../kart-secimi-ve-donanim-sinirlari.md)
 ("hiç sentezlenmedi ve ölçülmedi"), ADR 0008'in "Tekrar değerlendirilmeli mi?"

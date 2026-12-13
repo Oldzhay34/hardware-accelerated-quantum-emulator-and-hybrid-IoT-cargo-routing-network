@@ -1,0 +1,61 @@
+{
+  "stamped_date": "20261213",
+  "git_hash": "1fbf5f6",
+  "deney": "ADR 0011 parite bankalama - tam sistem bitstream (PS7 + qir_kernel BD)",
+  "konfig": {
+    "ip": "artifacts/ip/qir_kernel_ip_20261213_3c37015_parite.zip",
+    "ip_repo": "artifacts/ip/repo/qir_kernel_v0_1",
+    "part": "xc7z020clg400-1",
+    "FCLK0_MHz": 100,
+    "arac": "Vivado 2025.2 (WSL)",
+    "betik": "fpga/bd/build.sh"
+  },
+  "ciktilar": {
+    "bit": "artifacts/bitstream/qir_20261213_1fbf5f6.bit",
+    "bit_sha256_16": "cedc271a843d8f64",
+    "hwh": "artifacts/bitstream/qir_20261213_1fbf5f6.hwh",
+    "timing": "artifacts/bitstream/timing_20261213_1fbf5f6.rpt",
+    "utilization": "artifacts/bitstream/utilization_20261213_1fbf5f6.rpt",
+    "log": "artifacts/bitstream/build_20261213_1fbf5f6.log"
+  },
+  "dogrulama": {
+    "bankali_moduller_bd_icinde": [
+      "qir_kernel_apply_rx_dyn_banked.v",
+      "qir_kernel_apply_rx_dyn_banked_Pipeline_rx_dyn_pair_loop.v"
+    ],
+    "kritik_uyari": 0,
+    "hata": 0
+  },
+  "zamanlama": {
+    "WNS_ns": 0.773,
+    "TNS_ns": 0.0,
+    "WHS_ns": 0.03,
+    "failing_endpoints": 0
+  },
+  "kaynak": {
+    "Slice_LUT": 22947,
+    "Slice_Register": 19770,
+    "BRAM_Tile": 93.5,
+    "DSP": 33
+  },
+  "taban_eski_bitstream": {
+    "ad": "qir_20260920_d350605",
+    "WNS_ns": 0.776,
+    "WHS_ns": 0.015,
+    "Slice_LUT": 22940,
+    "Slice_Register": 19973,
+    "BRAM_Tile": 93.5,
+    "DSP": 33
+  },
+  "fark": {
+    "WNS_ns": -0.003,
+    "Slice_LUT": 7,
+    "Slice_Register": -203,
+    "BRAM_Tile": 0,
+    "DSP": 0
+  },
+  "olculmeyen": [
+    "kart gecikmesi",
+    "kart enerjisi"
+  ]
+}
