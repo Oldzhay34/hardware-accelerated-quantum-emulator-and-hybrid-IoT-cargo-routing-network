@@ -1,0 +1,79 @@
+{
+  "stamped_date": "20261213",
+  "git_hash": "3c37015",
+  "deney": "ADR 0011 parite bankalama - cosim n=8 ve Vivado impl",
+  "konfig": {
+    "QIR_BANKING": 1,
+    "QIR_SV_BANKING": 1,
+    "real_bits": 18,
+    "part": "xc7z020clg400-1",
+    "saat_hedefi_ns": 10,
+    "arac": "Vitis HLS / Vivado 2025.2 (WSL)"
+  },
+  "cosim_n8": {
+    "rapor": "qir_hls_prj_n8_parite/solution1/sim/report/qir_kernel_cosim.rpt",
+    "rapor_sha256_16": "ea8eb10340d62d74",
+    "sonuc": "PASS",
+    "rtl": "Verilog",
+    "simulator": "xsim",
+    "gecikme_cevrim": 38383,
+    "fidelity": 0.9999998707114274,
+    "csim_kaydi": "csim-fidelity_20261213_vitis-3c37015_n8_p2.json",
+    "not": "Eski yolun n=8 cosim gecikmesi saklanmadigi icin cevrim karsilastirmasi yok; cosim burada dogruluk kapisi."
+  },
+  "impl_n16": {
+    "rapor": "qir_hls_prj_parite/solution1/impl/report/verilog/export_impl.rpt",
+    "rapor_sha256_16": "e195b25f35b0cae4",
+    "zamanlama_tuttu": true,
+    "post_synthesis_ns": 9.171,
+    "post_route_ns": 9.122,
+    "wns_ns": 0.878,
+    "kaynak": {
+      "LUT": 22546,
+      "FF": 19263,
+      "DSP": 33,
+      "BRAM_18K": 187,
+      "URAM": 0,
+      "SRL": 600
+    },
+    "kritik_yol": {
+      "slack_ns": 0.878,
+      "baslangic": "grp_apply_cost_layer_fu_184/mul_64ns_66ns_129_4_1_U70/tmp_product__0/CLK",
+      "bitis": "grp_apply_cost_layer_fu_184/mul_64ns_66ns_129_4_1_U70/buff0_reg/PCIN",
+      "mantik_seviyesi": 2,
+      "veri_yolu_ns": 7.638,
+      "not": "Bankalama muxlarindan gecmiyor."
+    },
+    "fail_fast": {
+      "LUT_yuzde": 42.38,
+      "FD_yuzde": 18.1,
+      "RAMB_yuzde": 66.79,
+      "DSP_yuzde": 15.0,
+      "hepsi": "OK"
+    }
+  },
+  "taban_eski_yol_impl": {
+    "kaynak": "CLAUDE.md / faz2-sentez.md (RAM_T2P, II=2)",
+    "post_route_ns": 9.122,
+    "wns_ns": 0.878,
+    "kaynak_kullanimi": {
+      "LUT": 22535,
+      "FF": 19466,
+      "DSP": 33,
+      "BRAM_18K": 187
+    }
+  },
+  "fark": {
+    "LUT": 11,
+    "FF": -203,
+    "DSP": 0,
+    "BRAM_18K": 0,
+    "post_route_ns": 0.0
+  },
+  "olculmeyen": [
+    "cosim n=16 (~11,5 saat)",
+    "bitstream",
+    "kart gecikmesi",
+    "kart enerjisi"
+  ]
+}

@@ -1,8 +1,8 @@
 # ADR 0011 — Statevector parite bankalama: karıştırıcıda II=2 → II=1 denemesi
 
-**Tarih**: 2026-12-13 · **Faz**: 5 · **Durum**: Önerildi — kod yazıldı, C-sim ve csynth (II=1)
-doğrulandı; cosim/impl ve kart ölçümü **bekleniyor** (kullanıcı onayı
-2026-12-13, Anayasa Prensip I)
+**Tarih**: 2026-12-13 · **Faz**: 5 · **Durum**: Önerildi — kod yazıldı; C-sim, csynth (II=1),
+cosim n=8 ve impl (WNS +0,878 ns) geçti; kart ölçümü **bekleniyor** (kullanıcı
+onayı 2026-12-13, Anayasa Prensip I)
 
 > ⛔ Bu belgedeki [H] etiketli her sayı aritmetiktir, **ölçüm değildir**
 > (Prensip II). Sentez/impl/kart sayıları geldiğinde "Sonuç" bölümüne
@@ -121,11 +121,37 @@ Kayıt: [parite-csynth_20261213_ea52b60.json](../measurements/parite-csynth_2026
 - csynth LUT/FF tahmindir; eski yolda impl LUT'u ~2× az buldu (22.535).
   Kaynak karşılaştırması impl ile yapılmalı.
 
+### cosim n=8 ve impl — 2026-12-13, `3c37015` [Ö]
+
+Kayıt: [parite-impl_20261213_3c37015.json](../measurements/parite-impl_20261213_3c37015.json).
+
+- **cosim n=8: GEÇTİ** (`C/RTL co-simulation finished: PASS`, Verilog/xsim,
+  38.383 çevrim, fidelity 0,999999871 — C-sim ile aynı). Eski yolun n=8 cosim
+  çevrimi saklanmadığı için burada çevrim kıyası yok; cosim doğruluk kapısıdır.
+- **impl (n=16): zamanlama tuttu.**
+
+| | Eski yol (II=2) [Ö] | Parite (II=1) [Ö] | Fark |
+|---|---:|---:|---:|
+| Post-route periyot | 9,122 ns | **9,122 ns** | 0 |
+| WNS (10 ns hedef) | +0,878 ns | **+0,878 ns** | 0 |
+| LUT | 22.535 | 22.546 | +11 |
+| FF | 19.466 | 19.263 | −203 |
+| DSP | 33 | 33 | 0 |
+| BRAM_18K | 187 | 187 | 0 |
+
+- Adres/veri muxları kritik yolu uzatmadı. Kritik yol (Path1, slack +0,878 ns)
+  `apply_cost_layer` içindeki `mul_64ns_66ns_129` çarpıcısının DSP kaskadı
+  (2 mantık seviyesi, 7,638 ns veri yolu) — bankalamayla ilgisiz, o yüzden
+  periyot aynı kaldı. Kazanç **bedelsiz**: alan ve saat aynı,
+  çevrim ~1,41× az.
+- "Tekrar değerlendirilmeli mi?" ölçütlerinin üçü de (II=2, WNS<0, BRAM>187)
+  tetiklenmedi.
+
 ### Bekleyen
 
-cosim (n=8, sonra n=16) · impl (post-route WNS ≥ 0; eski marj +0,878 ns) ·
-bitstream · kart gecikmesi ve enerjisi (protokol v1.0 / v1.3). Durum bunlar
-gelene kadar **"Önerildi"** kalır.
+bitstream · kart gecikmesi ve enerjisi (protokol v1.0 / v1.3) · isteğe bağlı
+cosim n=16 (~11,5 saat). Kabul ancak **kart ölçümüyle** verilir; o zamana kadar
+durum **"Önerildi"** kalır.
 
 Sonuç gelince güncellenecek belgeler: [kart-secimi §5](../kart-secimi-ve-donanim-sinirlari.md)
 ("hiç sentezlenmedi ve ölçülmedi"), ADR 0008'in "Tekrar değerlendirilmeli mi?"
