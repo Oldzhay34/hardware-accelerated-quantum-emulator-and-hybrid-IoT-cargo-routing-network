@@ -150,6 +150,65 @@ rx_dyn_pair_loop:
     }
 }
 
+#if QIR_SV_BANKING
+/// PAYLAŞILAN RX birimi — PARİTE BANKALI sürüm (ADR 0011 taslağı).
+///
+/// Aritmetik `apply_rx_dyn` ile BİREBİR aynıdır (aynı dört ifade, aynı sıra);
+/// yalnızca adresleme değişir. C-sim çıktısı eski yolla bit bit aynı olmalıdır.
+///
+/// Neden II=1 bekleniyor: i0 ve i1 = i0 | 2^k tam bir bitte farklı, dolayısıyla
+/// biri banka 0'da, öteki banka 1'de. Kod her bankaya yineleme başına TAM 1
+/// okuma + 1 yazma yapar — adres önce seçilir (adr0/adr1), okunan veri sonra
+/// yer değiştirir. Port sınırı (banka başına 2) yapıdan görünür; HLS'in
+/// bankaların ayrık olduğunu kanıtlaması GEREKMEZ (cyclic'te gerekiyordu ve
+/// k çalışma zamanı olduğu için kanıtlayamıyordu — ADR 0009).
+///
+/// parity(i0) = parity(j): i0, j'ye k konumunda 0 biti sokularak elde edilir,
+/// popcount değişmez. Yani banka seçimi k'ye bağlı değişken kaydırmanın
+/// DIŞINDA hesaplanır.
+inline void apply_rx_dyn_banked(amp_t sv0[N_HALF], amp_t sv1[N_HALF], int k,
+                                real_t cos_half, real_t sin_half) {
+    const int stride = 1 << k;
+rx_dyn_pair_loop:
+    for (int j = 0; j < N_PAIR; ++j) {
+#pragma HLS PIPELINE II = 1
+        // DOGRULUK GEREKCESI: bir cagrida her cift (i0, i1) tam BIR kez
+        // ziyaret edilir ve eslemesi (banka, adres) birebirdir; dolayisiyla her
+        // fiziksel konum bir kez okunur, bir kez yazilir. Yinelemeler arasi
+        // gercek bagimlilik YOKTUR (eski yoldaki pragma ile ayni gerekce).
+#pragma HLS DEPENDENCE variable = sv0 type = inter dependent = false
+#pragma HLS DEPENDENCE variable = sv1 type = inter dependent = false
+        const int dusuk = j & (stride - 1);
+        const int yuksek = j >> k;
+        const int i0 = (yuksek << (k + 1)) | dusuk;
+        const int i1 = i0 | stride;
+
+        const int p0 = parity16(j);      // = parity(i0); i1 karşı bankada
+        const int a0 = i0 >> 1;
+        const int a1 = i1 >> 1;
+        const int adr0 = p0 ? a1 : a0;   // banka 0'daki üyenin adresi
+        const int adr1 = p0 ? a0 : a1;   // banka 1'deki üyenin adresi
+
+        const amp_t x0 = sv0[adr0];
+        const amp_t x1 = sv1[adr1];
+        const amp_t A = p0 ? x1 : x0;    // i0
+        const amp_t B = p0 ? x0 : x1;    // i1
+
+        const real_t ar = A.re, ai = A.im;
+        const real_t br = B.re, bi = B.im;
+
+        amp_t nA, nB;
+        nA.re = cos_half * ar + sin_half * bi;
+        nA.im = cos_half * ai - sin_half * br;
+        nB.re = cos_half * br + sin_half * ai;
+        nB.im = cos_half * bi - sin_half * ar;
+
+        sv0[adr0] = p0 ? nB : nA;
+        sv1[adr1] = p0 ? nA : nB;
+    }
+}
+#endif
+
 // --- Şablon sürümü: 16 ayrı örnek (ölçüm için saklanıyor) -------------------
 // `k` derleme zamanı sabiti olur, HLS partition'ı çözebilir; bedeli 16 kopya.
 template <int K>
@@ -169,10 +228,18 @@ struct mixer_unroll<N_QUBITS> {
 ///
 /// ŞU AN: paylaşılan birim (tek örnek, çalışma zamanı k).
 /// Geri dönmek için: `mixer_unroll<0>::run(sv, cos_beta, sin_beta);`
-inline void apply_mixer_layer(amp_t sv[N_AMP], real_t cos_beta, real_t sin_beta) {
+///
+/// QIR_SV_BANKING=1: parite bankalı birim (apply_rx_dyn_banked).
+/// ⚠️ Şablon sürümü (mixer_unroll) ve apply_h/x/cnot ESKİ tek-dizi yerleşimini
+/// varsayar; yalnızca QIR_SV_BANKING=0 ile kullanılabilir.
+inline void apply_mixer_layer(QIR_SV_PARAMS, real_t cos_beta, real_t sin_beta) {
 mixer_loop:
     for (int k = 0; k < N_QUBITS; ++k) {
+#if QIR_SV_BANKING
+        apply_rx_dyn_banked(sv0, sv1, k, cos_beta, sin_beta);
+#else
         apply_rx_dyn(sv, k, cos_beta, sin_beta);
+#endif
     }
 }
 

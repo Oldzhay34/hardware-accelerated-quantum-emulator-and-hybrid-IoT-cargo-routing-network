@@ -24,13 +24,18 @@ GIT_HASH="$(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
 # glob siralamasinda onlar kazanabiliyor -- kapi o zaman regresyonu
 # gormeden gecer. CI temiz bir dizine yazar ve yalnizca onu denetler.
 OUT_DIR="${QIR_OUT_DIR:-docs/measurements}"
+
+# QIR_BANKING=1 -> parite bankalama deneyi (ADR 0011). Verilmezse kodun
+# varsayilani (0, eski yol) kullanilir; CI bu yolu test etmeye devam eder.
+BANK_FLAG=""
+if [ -n "${QIR_BANKING:-}" ]; then BANK_FLAG="-DQIR_SV_BANKING=$QIR_BANKING"; fi
 mkdir -p "$OUT_DIR"
 
 derle_ve_kos() {
     local n="$1" ref="$2" etiket="$3"
     local exe="$BUILD/tb_kernel_n$n"
     echo "=== n=$n  ($etiket) ==="
-    g++ -std=c++17 -O2 -DQIR_NO_VITIS "-DQIR_N_QUBITS=$n" \
+    g++ -std=c++17 -O2 -DQIR_NO_VITIS "-DQIR_N_QUBITS=$n" $BANK_FLAG \
         -Ihls/src -Ihls/tb hls/tb/tb_kernel.cpp hls/tb/qir_kernel_debug.cpp \
         hls/src/qir_kernel.cpp -o "$exe"
     "$exe" --reference "$ref" --git-hash "$GIT_HASH" --n "$n" \

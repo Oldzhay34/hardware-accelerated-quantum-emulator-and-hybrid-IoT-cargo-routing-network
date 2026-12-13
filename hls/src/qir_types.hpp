@@ -33,6 +33,27 @@ constexpr int LANES = BANKS * 2 / 4;
 
 constexpr int P_MAX = 3;
 
+// --- Statevector bellek eşlemesi (ADR 0011 taslağı, deney) ------------------
+// QIR_SV_BANKING = 1 -> PARİTE BANKALAMA: genlik i, banka popcount(i) mod 2'de,
+//                       banka içi adres i >> 1. Durum vektörü iki ayrı diziye
+//                       (sv0, sv1; her biri N_AMP/2) elle bölünür.
+//                       i ile i XOR 2^k tam bir bitte farklı -> pariteleri HER k
+//                       için farklı -> çiftin iki üyesi daima ayrı bankada. Kod,
+//                       her bankaya yineleme başına YAPISAL OLARAK 1 okuma +
+//                       1 yazma yapacak şekilde yazılır; HLS'in bankaların
+//                       ayrıklığını kanıtlamasına gerek kalmaz.
+// QIR_SV_BANKING = 0 -> ESKİ YOL: tek `sv[N_AMP]`, cyclic factor=2 + RAM_T2P
+//                       (ADR 0008/0009, ölçülmüş tasarım, kartta 36,58 ms).
+//
+// VARSAYILAN 0 (eski yol): ADR 0011 "Önerildi" durumunda, henüz sentezlenmedi.
+// Deney AÇIKÇA açılır: -DQIR_SV_BANKING=1 (g++), QIR_BANKING=1 (Vitis akışı,
+// hls/tcl/common.tcl; C-sim betiği hls/build_and_run.sh). ADR kabul edilirse
+// varsayılan burada ve common.tcl'de birlikte 1 yapılır.
+#ifndef QIR_SV_BANKING
+#define QIR_SV_BANKING 0
+#endif
+constexpr int N_HALF = N_AMP / 2;   // parite bankası başına genlik sayısı
+
 static_assert(N_QUBITS >= 2 && N_QUBITS <= 16,
               "Anayasa Prensip III: ust sinir 16 kubit");
 static_assert(N_QUBITS % 2 == 0,

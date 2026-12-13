@@ -24,7 +24,7 @@ namespace qir {
 /// Offset DAHİL DEĞİL — referansın `cost_after` alanı da böyledir. QUBO
 /// enerjisine çevirmek konak tarafının işidir; offset (bu problemde ~35.303)
 /// çekirdeğin sabit-nokta aralığına sığmaz ve taşınmasının bir faydası yoktur.
-float expectation_scaled(const amp_t sv[N_AMP], const cost_scaled_t& cs) {
+float expectation_scaled(QIR_SV_CONST_PARAMS, const cost_scaled_t& cs) {
     // apply_cost_layer ile AYNI iki seviyeli ayristirma. Kubitler L = {0..7} ve
     // H = {8..15} diye bolunur:
     //
@@ -105,8 +105,14 @@ exp_amp_loop:
         // Bedeli ihmal edilebilir: expectation_scaled toplam gecikmenin
         // yalnizca %0,4'u (65.820 / 15.363.836 cevrim).
 #pragma HLS PIPELINE II = 4
+#if QIR_SV_BANKING
+        const amp_t x = sv_read(sv0, sv1, i);
+        const real_t re = x.re;
+        const real_t im = x.im;
+#else
         const real_t re = sv[i].re;
         const real_t im = sv[i].im;
+#endif
         const acc_t olasilik = re * re + im * im;
 
         const int lo = i & (TABLO - 1);
@@ -150,14 +156,24 @@ void qir_kernel(const qir::cost_phases_t phases[qir::P_MAX],
     if (p < 1 || p > qir::P_MAX) return;
 
     // Statevector: çip-içi, m_axi YOK (madde K-1, Anayasa Prensip III).
+#if QIR_SV_BANKING
+    // PARİTE BANKALAMA (ADR 0011 taslağı): iki ayrı dizi, ARRAY_PARTITION YOK.
+    // Banka = popcount(i) mod 2, adres = i >> 1. Toplam bit eski yolla aynı.
+    static qir::amp_t sv0[qir::N_HALF];
+    static qir::amp_t sv1[qir::N_HALF];
+#pragma HLS BIND_STORAGE variable = sv0 type = RAM_T2P impl = BRAM
+#pragma HLS BIND_STORAGE variable = sv1 type = RAM_T2P impl = BRAM
+#else
+    // ESKİ YOL (ADR 0008/0009) — ölçülmüş tasarım.
     static qir::amp_t sv[qir::N_AMP];
 #pragma HLS ARRAY_PARTITION variable = sv cyclic factor = 2 dim = 1
 #pragma HLS BIND_STORAGE variable = sv type = RAM_T2P impl = BRAM
+#endif
 
     // Madde K-4: çekirdek durumsuzdur — run_circuit her çağrıda init_uniform
     // ile başlar, önceki çağrının kalıntısı taşınmaz.
-    qir::run_circuit(sv, phases, cos_beta, sin_beta, p);
-    beklenen_deger = qir::expectation_scaled(sv, cost);
+    qir::run_circuit(QIR_SV_ARGS, phases, cos_beta, sin_beta, p);
+    beklenen_deger = qir::expectation_scaled(QIR_SV_ARGS, cost);
 }
 
 

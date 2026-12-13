@@ -59,6 +59,17 @@ set PROJ        $REPO/qir_hls_prj
 # n != 16 AYRI proje dizini kullanir: n=16 sentez sonuclari ezilmesin.
 if {$QIR_N != 16} { set PROJ ${PROJ}_n$QIR_N }
 if {$QIR_W ne ""} { set PROJ ${PROJ}_W$QIR_W }
+# --- Statevector bellek esleme (QIR_SV_BANKING, hls/src/qir_types.hpp) -----
+# QIR_BANKING=0 (varsayilan): ESKI yol (ADR 0008/0009), kartta olculen tasarim.
+# QIR_BANKING=1             : parite bankalama (ADR 0011, "Onerildi", deney).
+# Parite yolu AYRI proje dizinine yazar (qir_hls_prj_parite...): eski Vitis
+# cozumu, genislik taramasi dizinleri (qir_hls_prj_W<n>) ve raporlari EZILMEZ.
+#   QIR_BANKING=1 vitis-run --mode hls --tcl hls/tcl/csynth.tcl
+# ADR 0011 kabul edilirse varsayilan burada ve qir_types.hpp'de birlikte 1 olur.
+set QIR_BANK 0
+if {[info exists ::env(QIR_BANKING)]} { set QIR_BANK $::env(QIR_BANKING) }
+if {$QIR_BANK != 0 && $QIR_BANK != 1} { error "QIR_BANKING 0 ya da 1 olmali (verilen: $QIR_BANK)" }
+if {$QIR_BANK == 1} { set PROJ ${PROJ}_parite }
 set SOLUTION    solution1
 set TOP         qir_kernel
 
@@ -68,6 +79,7 @@ set TOP         qir_kernel
 # T040'in konusudur -- csim ciktisi WSL sonucuyla karsilastirilarak sinanir.
 set CFLAGS      "-std=c++17 -DQIR_N_QUBITS=$QIR_N -I$REPO/hls/src -I$REPO/hls/tb"
 if {$QIR_W ne ""} { append CFLAGS " -DQIR_REAL_BITS=$QIR_W" }
+append CFLAGS " -DQIR_SV_BANKING=$QIR_BANK"
 
 # --- Altin referans (en yenisi) -------------------------------------------
 # n=16 icin gercek TSP referansi (Faz 1); digerleri icin sentetik referans

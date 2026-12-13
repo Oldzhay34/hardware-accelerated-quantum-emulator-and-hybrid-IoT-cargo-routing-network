@@ -15,6 +15,7 @@
 
 #include "qir_types.hpp"
 #include "trig.hpp"
+#include "statevector.hpp"  // QIR_SV_PARAMS, parity16 (parite bankalama)
 
 namespace qir {
 
@@ -51,7 +52,7 @@ struct cost_phases_t {
 ///   - Gray-kod da 136->16 yapardi, ama calisma zamani bit indeksi (16 yollu
 ///     mux) ve permute edilmis gezinme getirirdi. Bu ayristirma ~10'a indiriyor
 ///     VE sirali erisimi koruyor.
-inline void apply_cost_layer(amp_t sv[N_AMP], const cost_phases_t& ph) {
+inline void apply_cost_layer(QIR_SV_PARAMS, const cost_phases_t& ph) {
     constexpr int YARIM = N_QUBITS / 2;
     constexpr int TABLO = 1 << YARIM;
 
@@ -127,7 +128,16 @@ cost_amp_loop:
         //    (combination delay: 24.0859 ns) to honor II or Latency constraint"
         // Bu pragma bagimsizligi BILDIRIR, boylece HLS load ile store arasina
         // kayit koyabilir.
+#if QIR_SV_BANKING
+        // Parite bankalama: i sirali; genlik i banka parity16(i), adres i>>1.
+        // Her yinelemede YALNIZ BIR bankaya 1 okuma + 1 yazma (ayni adres).
+        // Her (banka, adres) bir kez ziyaret edilir -> yinelemeler arasi
+        // bagimlilik yoktur.
+#pragma HLS DEPENDENCE variable = sv0 type = inter dependent = false
+#pragma HLS DEPENDENCE variable = sv1 type = inter dependent = false
+#else
 #pragma HLS DEPENDENCE variable = sv type = inter dependent = false
+#endif
         const int lo = i & (TABLO - 1);
         const int hi = i >> YARIM;
 
@@ -144,10 +154,25 @@ cost_amp_loop:
         real_t c, s;
         turn_to_cos_sin(acc, c, s);
 
+#if QIR_SV_BANKING
+        const int banka = parity16(i);
+        const int adr = i >> 1;
+        amp_t x;
+        if (banka) x = sv1[adr];
+        else       x = sv0[adr];
+        const real_t re = x.re;
+        const real_t im = x.im;
+        amp_t y;
+        y.re = re * c - im * s;
+        y.im = re * s + im * c;
+        if (banka) sv1[adr] = y;
+        else       sv0[adr] = y;
+#else
         const real_t re = sv[i].re;
         const real_t im = sv[i].im;
         sv[i].re = re * c - im * s;
         sv[i].im = re * s + im * c;
+#endif
     }
 }
 

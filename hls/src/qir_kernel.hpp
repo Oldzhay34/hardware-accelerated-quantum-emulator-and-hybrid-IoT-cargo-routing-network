@@ -42,22 +42,22 @@ struct cost_scaled_t {
 /// Başlığa alınınca her iki çeviri birimi kendi kopyasını üretir ve çapraz
 /// bağlamaya gerek kalmaz. Sözleşme maddesi T-1 korunur: dağıtım arayüzü ile
 /// doğrulama yüzeyi hâlâ AYNI kodu çağırır.
-inline void run_circuit(amp_t sv[N_AMP],
+inline void run_circuit(QIR_SV_PARAMS,
                         const cost_phases_t phases[P_MAX],
                         const real_t cos_beta[P_MAX],
                         const real_t sin_beta[P_MAX],
                         int p) {
-    init_uniform(sv);
+    init_uniform(QIR_SV_ARGS);
 layer_loop:
     for (int r = 0; r < P_MAX; ++r) {
         if (r >= p) break;  // p çalışma zamanı, P_MAX derleme zamanı (madde K-2)
-        apply_cost_layer(sv, phases[r]);
-        apply_mixer_layer(sv, cos_beta[r], sin_beta[r]);
+        apply_cost_layer(QIR_SV_ARGS, phases[r]);
+        apply_mixer_layer(QIR_SV_ARGS, cos_beta[r], sin_beta[r]);
     }
 }
 
 /// <psi|H_C|psi>, ölçeklenmiş birimde. Offset DAHİL DEĞİL.
-float expectation_scaled(const amp_t sv[N_AMP], const cost_scaled_t& cs);
+float expectation_scaled(QIR_SV_CONST_PARAMS, const cost_scaled_t& cs);
 
 }  // namespace qir
 
