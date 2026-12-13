@@ -1,7 +1,7 @@
 # ADR 0011 — Statevector parite bankalama: karıştırıcıda II=2 → II=1 denemesi
 
-**Tarih**: 2026-12-13 · **Faz**: 5 · **Durum**: Önerildi — kod yazıldı, C-sim
-doğrulandı; csynth/cosim/impl ve kart ölçümü **bekleniyor** (kullanıcı onayı
+**Tarih**: 2026-12-13 · **Faz**: 5 · **Durum**: Önerildi — kod yazıldı, C-sim ve csynth (II=1)
+doğrulandı; cosim/impl ve kart ölçümü **bekleniyor** (kullanıcı onayı
 2026-12-13, Anayasa Prensip I)
 
 > ⛔ Bu belgedeki [H] etiketli her sayı aritmetiktir, **ölçüm değildir**
@@ -94,7 +94,38 @@ bölünmesidir. İkisi de [H]; karşılaştırma kart ölçümüyle yapılır.
 
 ## Sonuç
 
-_csynth / cosim / impl / kart ölçümünden sonra doldurulacak._
+### csynth — 2026-12-13, `ea52b60` [Ö]
+
+Kayıt: [parite-csynth_20261213_ea52b60.json](../measurements/parite-csynth_20261213_ea52b60.json)
+(n=16, 18 bit, `QIR_BANKING=1`, Vitis HLS 2025.2). Taban: eski yolun
+`qir_hls_prj` csynth raporu (RAM_T2P, ADR 0009).
+
+| | Eski yol (II=2) [Ö] | Parite (II=1) [Ö] | |
+|---|---:|---:|---|
+| `rx_dyn_pair_loop` II | 2 | **1** (hedef 1, derinlik 9) | beklenti tuttu |
+| RX çağrısı (bir kübit) | 65.549 çevrim | **32.779** | −%50 |
+| `init_loop` | 65.538 | **32.770** | −%50 — iki banka paralel dolduruluyor |
+| Toplam, p=3 (raporun max'ı) | 5.375.327 | **3.769.599** | **1,43×** |
+| BRAM_18K | 187 | 187 | değişmedi |
+| DSP | 36 | 36 | değişmedi |
+| LUT / FF (csynth tahmini) | 45.131 / 49.860 | 44.960 / 49.132 | −171 / −728 |
+| Tahmini saat | 7,195 ns | 7,195 ns | değişmedi |
+
+- **p=2 [H]**: 3.728.217 − (32.768 + 32 × 32.770) = **2.646.809 çevrim**
+  (26,5 ms @100 MHz, **1,41×**). Aynı yöntem p=3'te raporun 3.769.599
+  değerini birebir veriyor. Kartta beklenen ~36,58 / 1,41 ≈ 26,0 ms [H].
+- Kazanç kâğıt üstündeki 1,39× sınırını biraz aşıyor: o hesap yalnız RX'i
+  sayıyordu; `init_loop` da iki bankaya bölündüğü için yarıya indi.
+- C-sim: eski yolla bit bit aynı, `ci_fidelity_gate` 4/4
+  (`csim-fidelity_20261213_ea52b60_*.json`).
+- csynth LUT/FF tahmindir; eski yolda impl LUT'u ~2× az buldu (22.535).
+  Kaynak karşılaştırması impl ile yapılmalı.
+
+### Bekleyen
+
+cosim (n=8, sonra n=16) · impl (post-route WNS ≥ 0; eski marj +0,878 ns) ·
+bitstream · kart gecikmesi ve enerjisi (protokol v1.0 / v1.3). Durum bunlar
+gelene kadar **"Önerildi"** kalır.
 
 Sonuç gelince güncellenecek belgeler: [kart-secimi §5](../kart-secimi-ve-donanim-sinirlari.md)
 ("hiç sentezlenmedi ve ölçülmedi"), ADR 0008'in "Tekrar değerlendirilmeli mi?"

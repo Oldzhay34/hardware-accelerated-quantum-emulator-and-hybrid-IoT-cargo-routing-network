@@ -1,0 +1,98 @@
+{
+  "olcum": "parite-bankalama csynth (ADR 0011)",
+  "tarih": "2026-12-13",
+  "git_hash": "ea52b60",
+  "konfig": {
+    "QIR_BANKING": 1,
+    "QIR_SV_BANKING": 1,
+    "n": 16,
+    "genislik_bit": 18,
+    "part": "xc7z020clg400-1",
+    "saat_ns": 10,
+    "arac": "Vitis HLS 2025.2 (WSL)",
+    "proje": "qir_hls_prj_parite/solution1",
+    "rapor": "qir_hls_prj_parite/solution1/syn/report/qir_kernel_csynth.rpt",
+    "rapor_sha256_16": "e752c94368e52350"
+  },
+  "sinif": "OLCULEN (csynth raporu); p=2 satiri HESAPLANAN",
+  "pipeline": {
+    "rx_dyn_pair_loop": {
+      "target_II": 1,
+      "final_II": 1,
+      "depth": 9
+    },
+    "cost_amp_loop": {
+      "final_II": 1
+    },
+    "init_loop": {
+      "final_II": 1
+    },
+    "exp_amp_loop": {
+      "final_II": 4
+    }
+  },
+  "modul_gecikme_cevrim": {
+    "init_loop": 32770,
+    "apply_rx_dyn_banked_cagri_basina": 32779,
+    "apply_cost_layer_min_max": [
+      295184,
+      598288
+    ],
+    "expectation_scaled_min_max": [
+      318289,
+      368465
+    ]
+  },
+  "toplam_gecikme_cevrim_max_p3": 3769599,
+  "kaynak_csynth_tahmini": {
+    "BRAM_18K": 187,
+    "DSP": 36,
+    "FF": 49132,
+    "LUT": 44960,
+    "URAM": 0,
+    "butce": {
+      "BRAM_18K": 280,
+      "DSP": 220,
+      "FF": 106400,
+      "LUT": 53200
+    }
+  },
+  "tahmini_saat_ns": 7.195,
+  "tahmini_fmax_mhz": 138.98,
+  "taban_eski_yol": {
+    "kaynak": "qir_hls_prj/solution1 csynth raporu (17 Eyl 2026, RAM_T2P, ADR 0009)",
+    "rapor_sha256_16": "ad5ddf3edd8f9903",
+    "rx_cagri_basina": 65549,
+    "init_loop": 65538,
+    "toplam_max_p3": 5375327,
+    "tahmini_saat_ns": 7.195,
+    "p2_toplam": 3728217,
+    "kaynak_kullanimi": {
+      "BRAM_18K": 187,
+      "DSP": 36,
+      "FF": 49860,
+      "LUT": 45131
+    }
+  },
+  "oranlar": {
+    "p3_csynth": 1.426
+  },
+  "hesaplanan_p2": {
+    "yontem": "3728217 - (init farki 32768 + 32 RX cagrisi x 32770)",
+    "cevrim": 2646809,
+    "ms_100MHz": 26.47,
+    "oran": 1.4086,
+    "dogrulama": "ayni yontem p=3'te raporun 3769599 degerini birebir veriyor"
+  },
+  "csim": {
+    "durum": "eski yolla bit bit ayni; ci_fidelity_gate 4/4",
+    "kayitlar": "csim-fidelity_20261213_ea52b60_*.json"
+  },
+  "olculmeyen": [
+    "cosim",
+    "impl/post-route zamanlama ve gercek LUT",
+    "kart gecikmesi",
+    "kart enerjisi"
+  ],
+  "not": "csynth LUT/FF tahminidir; impl eski yolda LUT'u ~2x az buldu (22.535). Karsilastirma impl ile yapilmali."
+}
