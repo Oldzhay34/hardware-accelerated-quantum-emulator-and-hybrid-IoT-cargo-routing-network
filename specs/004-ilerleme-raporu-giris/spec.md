@@ -90,7 +90,7 @@
 - **FR-003**: Başlık biçimleri kılavuz §3.2–3.3'e uymalıdır: ana bölüm numarası ve adı ortalı, büyük harf, koyu; 2. derece başlık sola dayalı, kelime baş harfleri büyük, koyu; 3. derece başlık ek olarak italik; boşluklar paragraf ayarıyla verilmelidir.
 - **FR-004**: Dış kapak ve iç kapak kılavuzdaki kapaklarla aynı yazı aralığı, punto, kalınlık ve içerik sırasında olmalı; yalnızca proje bilgileri değişmelidir. Kapaktaki tüm yazılar koyudur.
 - **FR-005**: Sayfa numaralandırma kılavuz §3.4'e uymalıdır (dış kapak numarasız, iç kapak numarası gizli, ön bölüm küçük romen, Chapter 1 rakam 1'den).
-- **FR-006**: Belgede sırasıyla dış kapak, iç kapak, içindekiler ve Chapter 1 (1.1–1.6) bulunmalı; kılavuzdaki Examination Result Form, Acknowledgements, Abstract/Özet ve şekil/tablo listeleri bu ilerleme raporunda yer almamalıdır.
+- **FR-006**: Belgede sırasıyla dış kapak, iç kapak, içindekiler (Contents), List of Tables, List of Figures ve Chapter 1 (1.1–1.6) bulunmalı; kılavuzdaki Examination Result Form, Acknowledgements ve Abstract/Özet bu ilerleme raporunda yer almamalıdır. Listeler içindekilerle aynı biçimde (kalın başlık, sağda "Page", noktalı çizgi ve sayfa numarası) ve romen sayfa numarasıyla (iii, iv) verilmeli, içindekilerde de adları görünmelidir.
 - **FR-007**: Chapter 1'de tamamlanan iş olarak yalnızca Form 4203P'de yazılan dört madde anlatılmalıdır; FPGA donanım tasarımı ve kart ölçümü ayrıntısı, bankalama, gecikme ve enerji sonuçları raporda bulunmamalıdır.
 - **FR-008**: Yapılmamış ya da henüz sonuç vermemiş bir iş "tamamlandı" diye yazılmamalıdır; hedefler hedef olarak ayrıştırılmalıdır.
 - **FR-009**: Metin içi atıflar ve kaynakça APA stilinde (parenthetical ya da narrative) olmalı, kaynakça alfabetik olmalı, ilk satır sola dayalı, sonraki satırlar 0,5 cm girintili olmalıdır.
@@ -114,6 +114,7 @@
 - **SC-004**: Atıfların %100'ü kaynakçada, kaynakçanın %100'ü metinde bulunur; doğrulanmamış kaynak sayısı sıfırdır.
 - **SC-005**: Belge yazıcıdan alındığında boş sayfa üretmez ve sayfa sayısı beklenenle aynıdır.
 - **SC-006**: Sayfa sonunda bölünen paragrafların %100'ünün her iki parçası en az 3 satırdır.
+- **SC-007**: List of Tables ve List of Figures'taki her girdi, metindeki bir tablo ya da şekil başlığına ve doğru sayfa numarasına karşılık gelir; metinde numaralı her tablo ve şekil listede bulunur.
 
 ## Assumptions
 

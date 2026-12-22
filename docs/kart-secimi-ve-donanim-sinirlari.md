@@ -100,7 +100,8 @@ bankalama (§5 — kanıtlanamıyor).
 
 **Bedeli** [H]: `mixer_loop` her kübitte 65.545 çevrim (32.768 çift × 2 + boru
 hattı) [Ö]; p = 2'de 2.097.440 / 3.728.217 çevrim = gecikmenin **%56**'sı. II = 1
-bunun yaklaşık yarısını, ~1,05 M çevrimi (**~%28**) kazandırırdı — sentezlenmedi.
+bunun yaklaşık yarısını, ~1,05 M çevrimi (**~%28**) kazandırırdı. Parite hâli
+13 Ara'da sentezlendi, kartta ölçülmedi (§5).
 
 ---
 
@@ -124,13 +125,28 @@ bölünmeli ve aynı çevrimde okunan çiftlerin **hep farklı bankalara** düş
   **+0,122 ns**'ye indi (yönlendirme tıkanıklığı) ve **reddedildi** [Ö,
   [olculen-degerler §9](olculen-degerler.md)].
 
-**Denenmemiş yol (bu çipte)**: bankayı alt bitlere göre değil, indeks
-bitlerinin **paritesine** göre seçmek. i ile i XOR 2^k tam bir bitte farklı →
-pariteleri **her k için** farklı → çiftin iki üyesi her zaman ayrı bankada;
-2 banka × 2 port = çevrimde 4 erişim, **bellek büyümeden** II = 1. HLS bunu
-kendi bulmaz (indeksleme elle yazılmalı). **Ölçülmedi**; ADR 0009'u yeniden
-açmak ve yeni bitstream'le bütün kart ölçümlerini (doğrulama, gecikme, enerji)
-yinelemek demek — takvim kararı.
+**Sentezlenmiş, kartta ölçülmemiş yol — XOR (parite) bankalama.** Bankayı
+alt bitlere göre değil, indeks bitlerinin XOR'una göre seçmek:
+[banking-research §3(i)](banking-research.md) ve `scripts/banking_analysis.py`
+bunu 16 banka için analiz etti (`bank_xor_full`: adresin tüm 4 bitlik
+parçalarının XOR'u). Fikir tek bankada (parite, 2 banka) en yalın hâlidir:
+i ile i XOR 2^k tam bir bitte farklı → pariteleri **her k için** farklı →
+çiftin iki üyesi her zaman ayrı bankada; 2 banka × 2 port = çevrimde 4 erişim,
+**bellek büyümeden** II = 1. Kararlar ve bugünkü durum:
+- Analizde yerinde güncellemede naif şema "II = 1 imkânsız", XOR (tam katlama)
+  ise worst-case k'de 1 çift/çevrim çıkıyor [H, banking-research §2a]. Buna
+  karşın [ADR 0008](decisions/0008-statevector-cekirdek-mimarisi.md) üç şemanın
+  "aynı verimi verdiğini" yazıp XOR'u **yeniden değerlendirmeme** kararı verdi
+  — gerekçe: ping-pong ucuz sanılmıştı ve XOR elle indeksleme istiyordu
+  (`ARRAY_PARTITION` XOR üretemez). Ping-pong'un sonradan sığmadığı görüldü
+  (§3, [hatalar #10](hatalar-ve-duzeltmeler.md)); bu, XOR kararının
+  dayanağını zayıflatır.
+- Kartta ölçülen tasarım: naif `cyclic` partition + yerinde + `RAM_T2P` (II = 2).
+- **13 Ara'da 2 bankalı parite hâli sentezlendi**
+  ([ADR 0011](decisions/0011-parite-bankalama.md), *Önerildi*): karıştırıcıda
+  II = 1, p=3 csynth 5.375.327 → 3.769.599 çevrim, BRAM ve DSP aynı; bitstream
+  üretildi. **Karta yüklenmedi, kartta ölçülmedi**; benimsemek bütün kart
+  ölçümlerini yeni bitstream'le yinelemek demek — takvim kararı.
 
 ---
 
@@ -214,9 +230,10 @@ korunur.
 > tabanı, daha büyük çip içi belleğe sahip cihazlarda iki yolun açılacağını
 > öngörür: durum vektörünün iki kopyasıyla (ping-pong) genlik çifti başına tek
 > çevrim, ve çakışmasız bankalamayla birden çok kelebek biriminin paralel
-> çalışması. Aynı çipte de denenmemiş bir yol vardır: indeks paritesine göre
+> çalışması. Aynı çipte de kartta ölçülmemiş bir yol vardır: indeks paritesine göre
 > bankalama, kübit indeksi çalışma anında seçilse bile çiftin iki üyesini
-> ayrı bankalara düşürür. Bu yolların kazancı ölçülmemiştir ve hiçbiri
+> ayrı bankalara düşürür. Parite bankalama sentezlenmiştir; bu yolların
+> kazancı donanımda ölçülmemiştir ve hiçbiri
 > problem boyutunu değiştirmez: tek-sıcak TSP kodlamasında beş şehirden
 > sonraki boyut 25 kübit gerektirir ve tek bir cihazın çip içi belleğine
 > sığmaz. Daha büyük bir kartın asıl yanıtlayacağı soru, emülatörün aynı
