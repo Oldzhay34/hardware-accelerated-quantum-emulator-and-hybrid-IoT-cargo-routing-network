@@ -19,6 +19,8 @@
 
 *(geçmiş)* **Kart işi (4 Eki, bu fazda)**: öbek 6 — kart enerjisi. ✅ INA219 konuşuyor (VCC lehimi açıktı, düzeltildi; SCL/SDA düz). 🔒 [kart-enerji-protokolu v1.0](../../docs/measurements/kart-enerji-protokolu.md) donduruldu (`be2abfc`) + `agent/ina219.py`, `calibrate_ina219.py`, `measure_energy.py` hazır. Sıra: **T048 kalibrasyon** (5 V pini + bilinen direnç; adaptör gerekmez — kullanıcıda uygun direnç var mı?) → **T046** (DC jak klemens adaptörleri **yok**, temin) → T049–T050. Kart JP5 = REG, adaptörle. ⚠️ Kablo değişikliği yalnız kart kapalıyken.
 
+**22 Ara**: faz kapanış belgeleri yazıldı (T056–T061 ✅; ADR 0012–0014). Faz 5'i kapatmak için kalan zincir: priz/pil ölçümü → T055/T069 → T062/T063. Parite bitstream'inin kart ölçümü ayrı iştir ([ADR 0011](../../docs/decisions/0011-parite-bankalama.md)).
+
 **Hedef (tek cümle)**: 6B **T069** — matris betiği hazır (T051–T054 ✅ 16 Eki, tasarım v1: aynı algoritma katmanı ARM/FPGA/CPU/GPU, oranlar FPGA'ya göre, enerji oranı yalnız aynı kapsamda, Aer ayrı tablo). **Sıradaki adım: priz/pil kontrol ölçümü** (kullanıcı çalıştırır, ~45 dk, prize takılı başlar, dizüstünde başka iş yok: `powershell -ExecutionPolicy Bypass -File scripts\priz_pil_kontrol.ps1`) → temiz ağaçta `build_comparison_matrix.py --yaz --kontrol ...` → yorum `olculen-degerler`'e. Kontrol ölçümü gecikme hücrelerinin **yerine geçmez** (protokol §5); kararı not olarak eklenir.
 ⚠️ `.wslconfig` `processors=16` hâlâ açık — kontrol ölçümü yapılacaksa aynı ortamda kalmalı; sonra 6'ya geri alınabilir.
 
@@ -318,7 +320,7 @@ saat kaybettirdi (risk DT-03).
 
 | # | Karar |
 |---|---|
-| **K1** | Genlik fidelity'si kartta ölçülemiyor → **≥20 `cost` izdüşümü** (tasarım değişmez). Faz bilgisini görmez; faz n=8 cosim'den gelir ve rapora böyle yazılır |
+| **K1** | Genlik fidelity'si kartta ölçülemiyor → **≥20 `cost` izdüşümü** (tasarım değişmez). Faz bilgisini görmez; ⛔ "faz n=8 cosim'den gelir" ifadesi 22 Ara'da düzeltildi: cosim de görmez ([olculen-degerler §7.1](../../docs/olculen-degerler.md)) |
 | **K2** | EMIO I2C **ilk bitstream'e** dahil — sonra eklemek US1/US2 ölçümlerini tekrarlatır |
 | **K3** | Donanım kaynağı **yeni `fpga/` dizinine** (`bd/` + `rtl/`); `hls/` §2'de "Vitis HLS" diye tanımlı |
 | — | Enerji: **kart INA219** (0,1 Ω), **dizüstü batarya sayacı** (adaptör 20V/6A, şönt yanardı). Yöntem iki tarafta da **delta** |

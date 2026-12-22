@@ -66,9 +66,9 @@ US1'in doğrulama birimi (karar K1). Devre sabit, `cost` değişken: her koşum
   statevector'e ait değildir ve seri anlamsızdır.
 
 > ⚠️ **Bu seri fazı kısıtlamaz.** `expectation_scaled` olasılık ağırlıklı bir
-> toplamdır (`Σ p_i·E_i / Σ p_i`), yalnız `|ψ_i|²`'yi görür. Faz ekseninin
-> kanıtı Faz 2'nin **n=8 cosim PASS**'idir ve raporda **ayrı bir satır**
-> olarak yazılır — bu serinin içine karıştırılmaz.
+> toplamdır (`Σ p_i·E_i / Σ p_i`), yalnız `|ψ_i|²`'yi görür. Son durumun
+> fazları donanımda gözlenmez; raporda **ayrı bir sınır** olarak yazılır.
+> ⛔ 22 Ara düzeltmesi: cosim de fazı görmez, yalnız çıkış skalerini karşılaştırır ([olculen-degerler §7.1](../../docs/olculen-degerler.md)).
 
 ---
 

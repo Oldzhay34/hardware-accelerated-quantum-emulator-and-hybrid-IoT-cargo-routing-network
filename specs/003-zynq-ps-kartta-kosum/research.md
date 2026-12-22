@@ -279,6 +279,8 @@ doğrusal izdüşümü**.
 
 ### ⚠️ Bu yöntemin görmediği şey: faz
 
+> ⛔ **Düzeltme (22 Ara)**: cosim yalnız çıkış skalerini karşılaştırır, fazları görmez; aşağıdaki "faz n=8 cosim'den gelir" ifadeleri fazla iddialıdır. Doğrusu: [olculen-degerler §7.1](../../docs/olculen-degerler.md).
+
 `expectation_scaled`, **olasılık ağırlıklı** bir toplamdır:
 
 ```

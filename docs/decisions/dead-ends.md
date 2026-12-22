@@ -117,7 +117,7 @@ giderse dizi başına 2 erişim kalır ve port sınırı kalkar.
 
 **Tekrar denenmeli mi**: Hayır, 16 kübitte. Kübit sayısı 14'e inerse veya daha
 büyük bir parçaya (örn. XC7Z045) geçilirse yeniden hesaplanır. Bkz.
-[banking-research.md](../measurements/banking-research.md) §6.
+[banking-research.md](../banking-research.md) §6.
 
 ### Tablo kurma döngülerini boru hattına almak / açmak — 2026-09-16, Faz 2
 
@@ -280,3 +280,56 @@ gelirse (0.17+) ya da Aer CUDA ile kaynaktan derlenirse — ikisi de bu takvimde
 yok. "Aynı algoritma" GPU tabanı için geriye kalan yol, çekirdeğin
 algoritmasını doğrudan GPU'da yazmaktır (CPU'daki `bench_kernel.cpp` adil
 tabanının GPU karşılığı).
+
+### Karta PYNQ 3.x imajı yazmak — 2026-09-19, Faz 5
+
+**Neden denendi**: Denenmedi, **tasarımda elendi**. PYNQ 2.5'in (2019) Vivado
+2025.2 `.hwh`'sini okuyamayacağı bekleniyordu; yeni imaj doğal çözüm gibiydi.
+
+**Neden olmadı**: Çalışan tek kartı riske atıyordu ve açığı kapatmıyordu (PYNQ
+3.0, Vivado 2022.1 tabanlı). Sonradan **gereksiz** de çıktı: PYNQ 2.5 dosyayı
+sorunsuz okudu (20 Eyl, [research.md §R1](../../specs/003-zynq-ps-kartta-kosum/research.md)).
+
+**Tekrar denenmeli mi**: Hayır, `Overlay` çalıştığı sürece. Ders: ucuz bir
+sonda (sentezsiz `.hwh`), pahalı bir çözümden önce gelmeli.
+
+### `.hwh` dosyasını elle yamamak — 2026-09-19, Faz 5
+
+**Neden denendi**: Denenmedi, **tasarımda elendi**. Ayrıştırıcı hata verirse
+dosyayı eski biçime benzetmek düşünüldü.
+
+**Neden olmadı**: Kırılgan, her yeniden üretimde tekrarlanır ve kartta koşan
+dosya üretilen dosya olmaktan çıkar (FR-016 izlenebilirliği bozulur).
+
+**Tekrar denenmeli mi**: Hayır. Ayrıştırma bir gün bozulursa hazır yedek var:
+`Bitstream(...).download()` + `MMIO(0x43C00000, 0x10000)`, `agent/board.py`'de
+"B yolu".
+
+### PYNQ-Z2 board dosyalarını indirmek — 2026-09-19, Faz 5
+
+**Neden denendi**: Denenmedi, **tasarımda elendi**. Vivado kurulumunda board
+dosyası yoktu; hazır preset PS ayarlarını tek satıra indirirdi.
+
+**Neden olmadı**: Harici ve sürümsüz bir bağımlılık. Yerine PS, `qir_bd.tcl`
+içinde elle yapılandırıldı.
+
+⚠️ **Bedeli oldu**: elle yazılan PS kristali 33,333 MHz girildi, PYNQ-Z2'ninki
+50 MHz. Overlay yüklenince FCLK0 62,5 MHz'e düştü (27 Eyl; ölçümden önce
+yakalandı, [olculen-degerler §2.1](../olculen-degerler.md)). Board dosyası bu
+hatayı önlerdi.
+
+**Tekrar denenmeli mi**: İndirme değil. Ama elle yazılan her PS ayarı kartın
+belgesine karşı kontrol edilmeli; konak kodu FCLK0'ı ayarlayıp doğruluyor.
+
+### Gecikme için ayrı AXI Timer IP'si — 2026-09-19, Faz 5
+
+**Neden denendi**: Denenmedi, **tasarımda elendi**. Donanım sayacı, Python'dan
+yoklamaya göre daha kesin görünüyordu.
+
+**Neden olmadı**: Ölçülecek süre ~37 ms. Yoklamanın ölçülen payı (δ) 21,5 µs,
+yani binde bir bile değil; IP ise blok tasarımı büyütürdü. Kart medyanı RTL
+simülasyonunun yalnız 31 µs üstünde çıktı
+([olculen-degerler §5.1](../olculen-degerler.md)).
+
+**Tekrar denenmeli mi**: Yalnız ölçülen süre ~1 ms'nin altına inerse (örn. küçük
+n profili); o zaman 21,5 µs'lik pay ihmal edilemez.

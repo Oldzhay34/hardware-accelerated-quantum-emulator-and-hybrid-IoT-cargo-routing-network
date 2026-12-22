@@ -174,9 +174,9 @@ gösterir. Desen yine de neden vermezse — ve yalnız o zaman — genlik pencer
 varyantı devreye alınır ([research.md](research.md) §R3).
 
 > ⚠️ **Bu yöntem fazı görmez.** `expectation_scaled` olasılık ağırlıklı bir
-> toplamdır (`Σ p_i·E_i / Σ p_i`), yani yalnız `|ψ_i|²`'yi kısıtlar. Faz ekseni
-> bu fazda **hiç ölçülmez**; Faz 2'nin **n=8 cosim PASS**'inden gelir. Rapor bu
-> iş bölümünü açıkça yazar.
+> toplamdır (`Σ p_i·E_i / Σ p_i`), yani yalnız `|ψ_i|²`'yi kısıtlar. Son durumun
+> fazları donanımda **hiç gözlenmez** ve rapor bunu açıkça yazar.
+> ⛔ 22 Ara düzeltmesi: cosim de fazı görmez, yalnız çıkış skalerini karşılaştırır ([olculen-degerler §7.1](../../docs/olculen-degerler.md)).
 >
 > Genlik fidelity'si de burada **ölçülmez, devralınır** (SC-008): 20 izdüşümün
 > kart↔C-sim eşleşmesi + C-sim↔altın referans ölçülmüş fidelity'si.
@@ -259,7 +259,10 @@ python scripts/build_comparison_matrix.py
 - Hızlanma oranı **ölçülmüş** değerlerden hesaplanır, yayılımla birlikte
 - Ölçülemeyen eksen varsa `null` + **neden**
 
-> **Beklenen bulgu**: Gecikmede başabaş. FPGA tahmini 37,28 ms, CPU turbo
+> ⛔ **Geçersiz (21 Eyl)**: aşağıdaki "başabaş" beklentisi Aer tabanına
+> dayanıyordu. Aynı algoritmada dizüstü CPU 11,2× hızlı.
+>
+> **Eski metin**: Gecikmede başabaş. FPGA tahmini 37,28 ms, CPU turbo
 > 32,75 / plato 41,93 ms — FPGA tam aralarına düşüyor. `hizlanma < 1` çıkması
 > **hata değil bulgudur** ve öyle raporlanır (Prensip II). Tezin sonucu
 > **enerji ekseninde** belirlenecek.
@@ -268,16 +271,18 @@ python scripts/build_comparison_matrix.py
 
 ## Faz kapanış kapısı
 
+**22 Ara**: 8/11 geçti. Açık kalan üçü resmî kıyas matrisine (T055/T069) bağlı.
+
 | | Ölçüt |
 |---|---|
-| ☐ | G0 sonucu `research.md` §R1'e damgalı işlendi |
-| ☐ | `fpga/README.md` yazıldı; `repo-conventions.md` §2 ve `CLAUDE.md` depo haritası güncellendi (karar K3) |
-| ☐ | Bitstream SHA-256 + AXI taban adresi depoda kayıtlı (SC-010) |
-| ☐ | Ölçüm protokolü ilk ölçümden **önce** yazıldı ve donduruldu (SC-009) |
-| ☐ | ≥20 izdüşümün **hepsi** kart↔C-sim birebir tuttu; tohum kayıtlı |
-| ☐ | Raporda faz ekseninin **bu fazda ölçülmediği** ve n=8 cosim'den geldiği yazılı |
-| ☐ | Genlik fidelity'sinin **devralınan çıkarım** olduğu yazılı, ölçülmüş gibi değil (SC-008) |
-| ☐ | Hiçbir gecikme serisi < 10 koşum (SC-004) |
+| ✅ | G0 sonucu `research.md` §R1'e damgalı işlendi — 20 Eyl |
+| ✅ | `fpga/README.md` yazıldı; `repo-conventions.md` §2 ve `CLAUDE.md` depo haritası güncellendi (karar K3) — [ADR 0014](../../docs/decisions/0014-fpga-ust-dizini.md) |
+| ✅ | Bitstream SHA-256 + AXI taban adresi depoda kayıtlı (SC-010) — `artifacts/bitstream/README.md`, taban `0x43C00000` |
+| ✅ | Ölçüm protokolü ilk ölçümden **önce** yazıldı ve donduruldu (SC-009) — gecikme v1.0 (27 Eyl), enerji v1.0→v1.3; sürüm değişiklikleri ölçümden önce, gerekçeli |
+| ✅ | ≥20 izdüşümün **hepsi** kart↔C-sim birebir tuttu; tohum kayıtlı — p=1 ve p=2, 20/20, tohum 42 |
+| ✅ | Raporda son durumun fazlarının donanımda **gözlenmediği** yazılı — [olculen-degerler §7.1](../../docs/olculen-degerler.md) (ölçüt 22 Ara'da düzeltildi: eski metin "n=8 cosim'den geldiği" diyordu, cosim fazı görmez) |
+| ✅ | Genlik fidelity'sinin **devralınan çıkarım** olduğu yazılı, ölçülmüş gibi değil (SC-008) — §7.1 (b) |
+| ✅ | Hiçbir gecikme serisi < 10 koşum (SC-004) — kart 6.102 / 10.027, kontrol 30, ARM 30, dizüstü CPU 10. (21 Eyl Q1.17 taklidi 5 koşumdu; hiçbir kıyasta kullanılmıyor) |
 | ☐ | Raporda **tahmini tek bir sayı yok**; ölçülemeyen eksen varsa nedeni yazılı (SC-008) |
 | ☐ | Kararlar ADR'ye, SIRADAKİ güncel ([faz-sonu-kontrol.md](../../docs/faz-sonu-kontrol.md)) |
 | ☐ | Sonuçlar [docs/olculen-degerler.md](../../docs/olculen-degerler.md)'e işlendi |

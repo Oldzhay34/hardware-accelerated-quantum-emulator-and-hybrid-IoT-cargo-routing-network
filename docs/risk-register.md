@@ -1,6 +1,6 @@
 ﻿# Risk Kaydı (Canlı Belge)
 
-**Kaynak**: Faz 0 alt dal 0.1 · **Oluşturma**: 2026-09-10 · **Son güncelleme**: 2026-09-10 (H0)
+**Kaynak**: Faz 0 alt dal 0.1 · **Oluşturma**: 2026-09-10 · **Son güncelleme**: 2026-12-22 (yalnız Faz 5 maddeleri)
 **Bağlı belgeler**: [cut-plan.md](../specs/000-kapsam-takvim/cut-plan.md) · [schedule.md](../specs/000-kapsam-takvim/schedule.md) · [scope-triage.md](../specs/000-kapsam-takvim/scope-triage.md)
 
 > Bu belge **canlıdır**. [schedule.md §4](../specs/000-kapsam-takvim/schedule.md) haftalık kontrol ritüelinin 1. adımı bu dosyayı açmaktır.
@@ -25,8 +25,8 @@
 | ID | Risk | Ol. | Etki | Erken uyarı işareti | Karar tarihi | Ölçüt | Tetiklenirse yapılacak | Sahibi | Durum |
 |---|---|---|---|---|---|---|---|---|---|
 | **DT-00** | PYNQ-Z2 tedarik edilemiyor | D | **Y** | 14 Eylül'de teslim alınamazsa | **H1** (20 Eyl) | Kart fiziksel olarak elde | Teslim gecikirse S-1/DT-01 doğrulaması H2'ye kayar; donanımsız iş (Vitis, bellek bütçesi, Faz 1) etkilenmez (Prensip V) | Olcay | ✅ **KAPALI** (2026-09-15) — kart teslim alındı ve bağlandı. (10 Eylül'de hatalı kapatılmış, 13 Eylül'de yeniden açılmıştı.) |
-| **DT-01** | Kart arızalı / boot etmiyor · `K-01` | D | **Y** | İlk güç verişte DONE LED'i yanmıyor **veya** SD karttan boot logu seri portta akmıyor | **H1** (20 Eyl) | Kart boot ediyor, Jupyter ağdan açılıyor, örnek overlay yükleniyor | H2'de 2. SD kart + farklı adaptör; tutmazsa Senaryo B kimliği, Faz 5 düşer | Olcay | ✅ **KAPALI** (2026-09-15) — üç ölçütün hepsi geçti: boot logu (COM3), Jupyter `http://169.254.2.99:9090` (HTTP 200), overlay `OVERLAY_OK` (`base.bit` PL'e yüklendi, `ip_dict` doldu). Ayrıntı: [donanim-dogrulama.md](donanim-dogrulama.md). |
-| **DT-02** | ESP32 + INA219 gecikti / gelmedi · `K-07` | O | D | H3 sonunda sipariş hâlâ kargoya verilmemiş | **H5** (18 Eki) | Modüller elde, breadboard'da ilk okuma alınıyor | 4.1/4.2/4.4 düşer (İ); **4.3 düşmez** — INA219 seri üzerinden ESP32'siz okunur | Olcay | AÇIK |
+| **DT-01** | Kart arızalı / boot etmiyor · `K-01` | D | **Y** | İlk güç verişte DONE LED'i yanmıyor **veya** SD karttan boot logu seri portta akmıyor | **H1** (20 Eyl) | Kart boot ediyor, Jupyter ağdan açılıyor, örnek overlay yükleniyor | H2'de 2. SD kart + farklı adaptör; tutmazsa Senaryo B kimliği, Faz 5 düşer | Olcay | ✅ **KAPALI** (2026-09-15) — üç ölçütün hepsi geçti: boot logu (COM3), Jupyter `http://169.254.2.99:9090` (HTTP 200), overlay `OVERLAY_OK` (`base.bit` PL'e yüklendi, `ip_dict` doldu). Ayrıntı: [donanim-dogrulama.md](measurements/donanim-dogrulama.md). |
+| **DT-02** | ESP32 + INA219 gecikti / gelmedi · `K-07` | O | D | H3 sonunda sipariş hâlâ kargoya verilmemiş | **H5** (18 Eki) | Modüller elde, breadboard'da ilk okuma alınıyor | 4.1/4.2/4.4 düşer (İ); **4.3 düşmez** — INA219 seri üzerinden ESP32'siz okunur | Olcay | 🟡 **KISMEN KAPALI** — INA219 elde ve kart enerjisi onunla ölçüldü (8 Eki, [olculen-degerler §6.4](olculen-degerler.md)). ESP32 tarafı açık |
 | **DT-03** | microSD bozuldu (PYNQ boot ortamı) | O | O | Boot süresi uzuyor, `dmesg`'de dosya sistemi hatası, Jupyter aralıklı donuyor | Sürekli | Kart 3 ardışık boot'ta sorunsuz kalkıyor | Yedek SD karttan devam; çalışma dizini zaten git'te | Olcay | AÇIK |
 
 ---
@@ -40,6 +40,7 @@
 | **SK-03** | II hedefi tutmuyor · `K-04` | O | O | İlk pipeline turunda HLS raporu "II violation" veriyor ve nedeni loop-carried dependency | **H6** (25 Eki) | II ≤ 4 | En iyi II olduğu gibi kabul edilir, optimizasyon durur. **2.4 (elle Verilog) açılmaz** | Olcay | ✅ **KAPALI (2026-09-16)** — `cost_amp_loop` **II=1**, `rx_dyn_pair_loop` **II=2**; ikisi de SC-003'ün altında. Elle Verilog'a gerek kalmadı |
 | **SK-04** | Vitis HLS kurulum / lisans sorunu | O | **Y** | H1 sonunda kurulum bitmemiş **veya** örnek proje sentezlenemiyor | **H1** (20 Eyl) | Örnek HLS projesi uçtan uca sentezleniyor | Faz 2 hiç başlayamaz → kritik yol yeniden kurulur, acil çözüm (WebPACK sürümü / farklı makine) | Olcay | ✅ **KAPALI (2026-09-16)** — Vitis 2025.2 **WSL/Ubuntu**'da kurulu ve koşuyor; csim, csynth ve cosim uçtan uca çalıştı. Windows kurulumu SK-05 yüzünden terk edildi |
 | **SK-05** | 🆕 Windows Smart App Control imzasız derleme çıktısını engelliyor | **Y** (gerçekleşti) | O | Yeni üretilen her .exe "Uygulama Denetimi ilkesi bu dosyayı engelledi" ile açılmıyor | **H1** (20 Eyl) | Vitis HLS'in C-sim/cosim akışı kendi ürettiği ikiliyi koşabiliyor | ~~C-sim WSL'de koşulur; yalnızca sentez Windows'ta yapılır~~ → **Vitis'in tamamı WSL'e taşındı**; Windows yolu kullanılmıyor | Olcay | ✅ **ÇÖZÜLDÜ (2026-09-16)** — SAC kapatılmadı |
+| **SK-07** | PYNQ 2.5 (2019), Vivado 2025.2'nin `.hwh`'sini ayrıştıramıyor → `Overlay` çalışmaz | **Y** | O | Sentezsiz üretilen sonda `.hwh`'de `ip_dict` boş ya da istisna | Öbek 0 (bitstream'den önce) | `ip_dict`, taban adres ve register haritası okunuyor | Yedek yol: `Bitstream` + `MMIO` (sabit adres) | Olcay | ✅ **KAPALI (2026-09-20)** — üç katman da okundu (11/11 register, [research §R1](../specs/003-zynq-ps-kartta-kosum/research.md)); 27 Eyl'den beri bütün kart ölçümleri `Overlay` ile koştu. Yan kısıt: `pynq` root ister. *(Kayda 22 Ara'da eklendi; Faz 5 planında izleniyordu.)* |
 
 ---
 
@@ -175,7 +176,8 @@
 | 2026-09-13 | H0 | **DT-00 YENİDEN AÇILDI** — kart 10 Eylül'de "elde" diye kapatılmıştı, gerçekte arkadaşta; teslim 14 Eylül. Takvime etkisi yok. **S-3 yapıldı** ([memory-budget.md](memory-budget.md)): 16 kübit + double imkânsız çıktı (%162), SK-01 olasılığı O→**Y**'ye yükseltildi ve İZLENİYOR'a alındı; K-02 kesme merdiveni gerçek sayılarla düzeltildi. |
 | 2026-09-13 | H0 | Faz 0.6: Maliyet kategorisi eklendi (MC-01..MC-03, [cost.md](cost.md)). MC-03 aynı gün kapandı (hiçbir serviste kart bağlı değil). Bütçe tavanı kararı: 0 TL + son 1-2 ay Railway Hobby (~$5) istisnası ([ADR 0005](decisions/0005-butce-tavani.md)). Faz 0 alt dalları TAMAMLANDI (0.1-0.7). |
 | 2026-09-15 | **H1** | 🟢 **KART GELDİ VE BOOT ETTİ.** COM3'ten (FTDI FT2232H, seri no `1234-TULB`) canlı PYNQ Linux boot logu alındı. **DT-00 KAPALI**, **DT-01 büyük ölçüde kapalı** (Jupyter + overlay ölçütleri kaldı), **S-1 sigortası yapıldı**. Faz 1 de tamamlanmıştı — kritik yolun ilk iki halkası sağlam. Kalan tek büyük engel: **SK-04 (Vitis HLS kurulu değil)**, karar tarihi 20 Eylül. |
-| 2026-09-15 | **H1** | ✅ **DT-01 TAMAMEN KAPANDI.** PC↔kart doğrudan RJ45 bağlantısıyla üç ölçüt de geçti: boot, Jupyter (HTTP 200), overlay (`OVERLAY_OK`, PL programlandı). USB Wi-Fi dongle yolu **bilinçli olarak kesildi** (sürücü yok + güç resetleri) — bkz. [donanim-dogrulama.md](donanim-dogrulama.md). Yeni izlenecek yan konu: kartın ara ara resetlenmesi, Faz 5'te uzun koşumlar öncesi doğrulanmalı. |
+| 2026-09-15 | **H1** | ✅ **DT-01 TAMAMEN KAPANDI.** PC↔kart doğrudan RJ45 bağlantısıyla üç ölçüt de geçti: boot, Jupyter (HTTP 200), overlay (`OVERLAY_OK`, PL programlandı). USB Wi-Fi dongle yolu **bilinçli olarak kesildi** (sürücü yok + güç resetleri) — bkz. [donanim-dogrulama.md](measurements/donanim-dogrulama.md). Yeni izlenecek yan konu: kartın ara ara resetlenmesi, Faz 5'te uzun koşumlar öncesi doğrulanmalı. |
+| 2026-12-22 | — | Faz 5 kapanış belgeleri (T059): **SK-07** (PYNQ 2.5 / Vivado 2025.2 `.hwh`) kayda eklendi ve kapalı işlendi; **DT-02** kısmen kapandı (INA219); LUT %84 maddesi implementasyon ölçümüyle kapandı. Diğer satırlar bu turda gözden geçirilmedi. |
 
 ---
 
@@ -406,10 +408,10 @@ durumu WSL'de yeniden üretildi, altı ölçütün altısı da birebir aynı ç�
 
 ## Kapanmayanlar
 
-- **SK-06'nın yerine geçen yeni kısıt yok**, ama **LUT %84 dar**. Bu bir *HLS
-  tahmini*; gerçek yerleştirme-yönlendirme sayısı `export.tcl` ile ölçülmedi.
-  Sığmazsa geri dönüş yolu ölçülü: Tur 16'yı geri almak LUT'u %63'e indirir,
-  bedeli 5.375.327 → 8.228.447 çevrim.
+- ~~**LUT %84 dar** (HLS tahmini).~~ ✅ **KAPANDI** — implementasyonda LUT
+  **%42**, PS dahil tam bitstream'de **%43**
+  ([artifacts/bitstream/README.md](../artifacts/bitstream/README.md)); HLS
+  tahmini 2× fazlaydı. Bağlayıcı kaynak LUT değil BRAM (%67).
 - ~~**n=16 cosim ölçülmedi.**~~ ✅ **KAPANDI (19 Eylül)** — n=16 cosim geçti,
   çıkış portu C ile bit bit aynı. 11,5 saatlik tahmin araç zincirindeki bir
   darboğazdanmış; gerçek süre **15 dk 48 sn**

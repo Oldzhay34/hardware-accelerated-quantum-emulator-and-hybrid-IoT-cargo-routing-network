@@ -14,7 +14,7 @@ description: "Faz 5 görev listesi — Zynq PS + Kartta Koşum"
 **Hedef (tek cümle)**: Öbek 4, 5 ve 6 kartta bitti (enerji 8 Eki); matris
 betiği hazır (T051–T054, 16 Eki). Sıradaki: **priz/pil kontrol ölçümü**
 (kullanıcı, ~45 dk) → **T055/T069** resmî matris (`--yaz --kontrol`) + yorum
-→ faz kapanışı (T056–T063).
+→ faz kapanışı (T062–T063; T056–T061 22 Ara'da bitti).
 
 **Dokunulacak dosyalar**: `scripts/build_comparison_matrix.py` (yalnız
 `--yaz --kontrol` ile koşulur), `docs/olculen-degerler.md` (yorum)
@@ -24,7 +24,7 @@ regülatörü hariç) ve F2 tam çağrı / P2 yalnız çekirdek — matrise bu i
 notla girer. Kart şu an enerji düzeninde (JP5 köprüsü çıkarılmış, INA219
 REG→orta). Ayrıntı ve donanım durumu: [SIRADAKI.md](SIRADAKI.md)
 
-**Son güncelleme**: 2026-10-16, öbek 6 (T046–T050) bitti; T051–T054 betik + 15 test
+**Son güncelleme**: 2026-12-22, kapanış belgeleri T056–T061 yazıldı
 
 Donanım durumu, ölçülmüş değerler ve onaylanan K1/K2/K3 kararları:
 [SIRADAKI.md](SIRADAKI.md)
@@ -353,14 +353,14 @@ görevde **iterasyon ve çözüm kalitesi birlikte** raporlanır.
 
 ## Phase 7: Faz kapanışı ve çapraz kesen işler
 
-- [ ] T056 [P] `docs/olculen-degerler.md`'ye Faz 5 ölçümlerini işle — tez/makale için **tek referans** orası
-- [ ] T057 [P] `docs/olculen-degerler.md` — **kapsam sınırlarını açıkça yaz**: (a) faz ekseni bu fazda **hiç ölçülmedi**, Faz 2'nin n=8 cosim PASS'inden geliyor; (b) genlik fidelity'si **devralınan çıkarım**, ölçülmüş değil; (c) ölçümler sistem düzeyinde, bileşen düzeyinde değil
-- [ ] T058 [P] `docs/decisions/` altına ADR yaz — K1 (çoklu izdüşüm), K2 (EMIO I2C erken), K3 (`fpga/` üst dizini). Şablon: `docs/decisions/ADR-TEMPLATE.md`
-- [ ] T059 [P] `docs/risk-register.md` güncelle — PYNQ 2.5 / Vivado 2025.2 `.hwh` riskini T007'nin sonucuna göre **kapat veya yeniden derecelendir**
-- [ ] T060 [P] `docs/decisions/dead-ends.md` — elenen yollar: PYNQ 3.x imajı, `.hwh` elle yamama, board files indirme, ayrı AXI Timer IP'si
-- [ ] T061 [P] `CLAUDE.md` "Şu anki faz" paragrafını Faz 5 sonuçlarıyla güncelle
+- [X] T056 [P] ✅ **22 Ara** — Faz 5 ölçümleri zaten §2.1, §5.1, §6.1–6.4'teydi; deney koşulları tablosu ve bayat ifadeler güncellendi, §9.1 parite (kartta ölçülmedi) eklendi. Matris yorumu T069'da girer — `docs/olculen-degerler.md`'ye Faz 5 ölçümlerini işle — tez/makale için **tek referans** orası
+- [X] T057 [P] ✅ **22 Ara** — §7.1. ⛔ (a) maddesi düzeltildi: cosim yalnız çıkış skalerini karşılaştırır, faz kanıtı **değildir** — `docs/olculen-degerler.md` — **kapsam sınırlarını açıkça yaz**: (a) faz ekseni bu fazda **hiç ölçülmedi**, Faz 2'nin n=8 cosim PASS'inden geliyor; (b) genlik fidelity'si **devralınan çıkarım**, ölçülmüş değil; (c) ölçümler sistem düzeyinde, bileşen düzeyinde değil
+- [X] T058 [P] ✅ **22 Ara** — ADR [0012](../../docs/decisions/0012-coklu-izdusumle-kart-dogrulama.md), [0013](../../docs/decisions/0013-emio-i2c-ilk-bitstreamde.md), [0014](../../docs/decisions/0014-fpga-ust-dizini.md) — `docs/decisions/` altına ADR yaz — K1 (çoklu izdüşüm), K2 (EMIO I2C erken), K3 (`fpga/` üst dizini). Şablon: `docs/decisions/ADR-TEMPLATE.md`
+- [X] T059 [P] ✅ **22 Ara** — SK-07 olarak eklendi ve kapalı işlendi — `docs/risk-register.md` güncelle — PYNQ 2.5 / Vivado 2025.2 `.hwh` riskini T007'nin sonucuna göre **kapat veya yeniden derecelendir**
+- [X] T060 [P] ✅ **22 Ara** — dört yol da yazıldı — `docs/decisions/dead-ends.md` — elenen yollar: PYNQ 3.x imajı, `.hwh` elle yamama, board files indirme, ayrı AXI Timer IP'si
+- [X] T061 [P] ✅ **22 Ara** — paragraf yenilendi; faz kapanınca tek cümle daha değişecek — `CLAUDE.md` "Şu anki faz" paragrafını Faz 5 sonuçlarıyla güncelle
 - [ ] T062 `specs/003-zynq-ps-kartta-kosum/SIRADAKI.md` güncelle ve `docs/faz-sonu-kontrol.md` listesini geç
-- [ ] T063 `specs/003-zynq-ps-kartta-kosum/quickstart.md` faz kapanış kapısındaki **tüm kutuları** doğrula — G0'dan G6'ya hepsi geçildi mi
+- [ ] T063 `specs/003-zynq-ps-kartta-kosum/quickstart.md` faz kapanış kapısındaki **tüm kutuları** doğrula — G0'dan G6'ya hepsi geçildi mi — 📝 **22 Ara**: 8/11 kutu geçti; kalan üçü matrise bağlı
 
 ---
 

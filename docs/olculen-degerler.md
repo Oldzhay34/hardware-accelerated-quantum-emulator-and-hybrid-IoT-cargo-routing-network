@@ -4,7 +4,7 @@
 zorunda kalmamak. Buradaki her değer **ölçülmüştür**; tahminler ayrı bir
 bölümde ve açıkça etiketlidir.
 
-**Son güncelleme**: 2026-09-27 (§2.1 kart doğrulaması) · **Kaynak günlük**:
+**Son güncelleme**: 2026-12-22 (§7.1 kapsam sınırları, §9.1 parite) · **Kaynak günlük**:
 [measurements/faz2-sentez.md](measurements/faz2-sentez.md)
 
 ---
@@ -20,7 +20,8 @@ bölümde ve açıkça etiketlidir.
 | Sayı formatı | **Q1.17** — ap_fixed<18,1,AP_RND_CONV,AP_SAT> |
 | Kübit sayısı | 16 (statevector 65.536 genlik) |
 | QAOA katmanı | p = 1, 2, 3 (P_MAX = 3) |
-| CPU tabanı | Qiskit **Aer** (C++ statevector), aynı devre |
+| Gecikme tabanı | **Aynı algoritma**: kart ARM'ı, dizüstü CPU (tek iş parçacığı), GPU. Aer yalnız kendi içinde kıyaslanır (§6.1) |
+| Kart | PYNQ-Z2, PYNQ 2.5, bitstream `qir_20260920_d350605`, FCLK0 100 MHz |
 
 ⚠️ **Kübit sayısı derleme zamanı parametresidir** (-DQIR_N_QUBITS). n=8 ve
 n=12 sonuçları sentetik referanslara karşıdır; tek-sıcak TSP formülasyonunda
@@ -846,8 +847,40 @@ F2'den 11,2× hızlı. Zarf: kart 5 V girişinde boşta 1,45 W / F2 yükünde
 - ⚠️ **n=16 RTL eşdeğerliği kısmen** — çıkış portu bit bit doğrulandı, ancak
   65536 genliğin tek tek eşitliği ve birden fazla uyaran gösterilmedi.
 
-Hızlanma ve enerji karşılaştırması **Faz 5/10'da, kartta, aynı p ile ve CPU
-tarafı çoklu koşumla** yapılacaktır.
+### 7.1 Kapsam sınırları (T057)
+
+Her sınır raporda ilgili sonucun yanında yazılır.
+
+**(a) Son durumun fazları donanımda gözlenmedi.** Kart da cosim de yalnız
+`beklenen_deger`'i verir: `Σ p_i·E_i / Σ p_i`, `p_i = |ψ_i|²`. Bu sayı son
+durumun fazlarına bağlı değildir.
+
+> ⛔ **Düzeltme (22 Ara)**: Faz 5 planı *"faz ekseni n=8 cosim PASS'inden
+> gelir"* diyordu. **Yanlış**: cosim, RTL'in yalnız bu çıkış portunu C ile
+> karşılaştırır (§2). `tb_kernel.cpp`'nin fidelity'si yazılım `sv[]`'sinden
+> hesaplanır.
+
+Elde olan kanıt:
+- **C modeli ↔ Qiskit**: fidelity karmaşık iç çarpımdır, fazları görür
+  (0,99998, n=16).
+- **RTL ve kart, dolaylı**: her maliyet katmanını bir karıştırıcı izler ve
+  karıştırıcı fazları büyüklüklere çevirir. Ara fazlardaki bir hata genel
+  olarak 20 izdüşümü bozardı; bozmadı.
+- **Kapsanmayan**: yalnız son karıştırıcının çıkışındaki fazlar. Çekirdeğin
+  çıktısını etkilemezler.
+
+**(b) Kartın genlik fidelity'si devralınan çıkarımdır, ölçüm değil.** Zincir:
+Qiskit ↔ C modeli (fidelity ölçüldü) → C modeli ↔ kart (20 izdüşüm bit bit).
+*"Kartın fidelity'si 0,99998 ölçüldü"* yazılmaz.
+
+**(c) Ölçümler sistem düzeyindedir, bileşen düzeyinde değil.** Kart enerjisi
+5 V girişinin tamamıdır, dizüstü enerjisi pildeki makinenin tamamıdır.
+PL'nin, ARM'ın ya da GPU'nun **kendi** payı ayrılmadı.
+
+**(d) Tek problem, tek kart.** Kart gecikme ve enerji ölçümleri n=16'da tek
+referans problemledir (N=5 durak), tek PYNQ-Z2 üzerinde. Gecikmenin girdiden
+bağımsızlığı bir kontrol serisiyle görüldü (§5.1); kartlar arası yayılım
+bilinmiyor.
 
 ---
 
@@ -913,6 +946,18 @@ kazanç hiçbir kabul ölçütünü değiştirmiyordu.
 Karar ölçütü **sayı görülmeden önce** ilan edildi (post-route ≤9,4 ns → kabul,
 ≥9,7 ns → ret). Ayrıntı:
 [ADR 0009](decisions/0009-paralellik-turu-kapatildi.md).
+
+### 9.1 Parite bankalama — kartta ÖLÇÜLMEDİ (13 Ara)
+
+Karıştırıcıyı II=2'den **II=1**'e indiren varyant. csynth'te p=3 için
+5.375.327 → **3.769.599** çevrim (1,43×), BRAM ve DSP aynı; C-sim eski yolla bit
+bit aynı, n=8 cosim PASS, post-route 9,122 ns. Bitstream üretildi
+(`qir_20261213_1fbf5f6`) ama **karta yüklenmedi**.
+
+⛔ Bu belgedeki bütün kart ölçümleri **eski** çekirdeğe (II=2) aittir. Parite
+için gecikme ya da enerji yazılamaz; yalnız sentez çevrimi, "sentez" diye
+etiketlenerek yazılır. Durum: [ADR 0011](decisions/0011-parite-bankalama.md)
+(Önerildi).
 
 ---
 
