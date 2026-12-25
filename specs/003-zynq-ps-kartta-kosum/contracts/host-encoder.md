@@ -57,6 +57,7 @@ word = deger_18bit & 0x3FFFF     # üst bitler ayrılmış (reserved), sıfırla
 **Madde H-2**: Ölçekten sonra `max(|h'|, |J'|)` **1'e eşit olmamalıdır** —
 Q1.17'nin üst sınırı `1 - 2^-17` ve `AP_SAT` tam `1,0`'ı kırpar. Kenar payı
 bırakılır (ör. `S = 1.001 * max|·|`).
+Ayrıca `Σ|c| / S ≤ 127`: çekirdeğin toplamı 128'de sessizce doyar (hatalar #15).
 
 **Madde H-3**: Kırpma **sessiz olamaz**. Kodlayıcı, aralık dışı bir değer
 görürse istisna fırlatır; sessizce doyurmaz.

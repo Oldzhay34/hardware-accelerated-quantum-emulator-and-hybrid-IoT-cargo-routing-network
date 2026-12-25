@@ -334,3 +334,42 @@ def test_h7_uretilen_vektorler_kodlanabiliyor():
         k = kosum_kodla(v["h"], v["J"], [0.7], [0.3], p=1)
         assert len(k.cost) == COST_WORD
         assert len(k.phases) == PHASES_WORD
+
+
+# =========================================================================
+# HazirProblem ve toplam sınırı (25 Ara 2026)
+# =========================================================================
+def test_hazir_problem_kosum_kodla_ile_bit_bit_ayni():
+    import random
+    from agent import encoder as enc
+    rng = random.Random(3)
+    for p in (1, 2, 3) * 10:
+        buyuk = 10 ** rng.uniform(-4, 5)
+        h = [rng.gauss(0, buyuk) for _ in range(16)]
+        J = [[rng.gauss(0, buyuk) for _ in range(16)] for _ in range(16)]
+        g = [rng.uniform(-3, 3) for _ in range(p)]
+        b = [rng.uniform(-4, 4) for _ in range(p)]
+        eski = enc.kosum_kodla(h, J, g, b, p)
+        yeni = enc.HazirProblem(16, h, J).kodla(g, b)
+        assert yeni.phases.tolist() == eski.phases
+        for ad in ("cost", "cos_beta", "sin_beta", "p", "olcek"):
+            assert getattr(yeni, ad) == getattr(eski, ad)
+
+
+def test_hazir_problem_kopyalar_ayrik():
+    from agent import encoder as enc
+    hp = enc.HazirProblem(5, [1, 0, 0, 0, 2], [[0] * 4 + [3]] + [[0] * 5] * 4)
+    assert hp.kopya == 3
+    dolu_h = [k for k in range(16) if hp.cost[k]]
+    dolu_J = [divmod(w - 16, 16) for w in range(16, 272) if hp.cost[w]]
+    assert dolu_h == [0, 4, 5, 9, 10, 14]
+    assert dolu_J == [(0, 4), (5, 9), (10, 14)]
+
+
+def test_olcek_toplami_cekirdek_sinirinin_altinda_tutar():
+    """Hepsi eşit 136 katsayı: `sum_t` 128'de doyar, ölçek bunu önlemeli."""
+    from agent import encoder as enc
+    h, J = [1.0] * 16, [[1.0] * 16 for _ in range(16)]
+    assert 136 / enc.olcek_bul(h, J) <= 127.0 + 1e-9
+    seyrek = [[0.0] * 16 for _ in range(16)]
+    assert enc.olcek_bul(h, seyrek) == enc.OLCEK_PAYI

@@ -10,12 +10,35 @@ Konakta 3.13 koşuyor; aynı kod ikisinde de çalışmak zorunda.
 | `encoder.py` | Ölçekleme + Q1.17/TUR paketleme (T019–T022) | gerekmez |
 | `cost_vectors.py` | İzdüşüm vektörü üreticisi (T023) | gerekmez |
 | `board.py` | AXI-Lite sürücüsü, çağrı sırası (T026–T030) | **evet** |
+| `komut.py` | QAOA komut arayüzü: metin programı → register word'leri (FR-HW-10) | `--hedef kart` için **evet** |
 | `run_board.py` | İzdüşüm doğrulaması / G3 kapısı (T031) | **evet** |
 | `measure_latency.py` | Kart gecikme ölçümü (T040–T044) | **evet** |
 | `ina219.py` | INA219 sürücüsü (`/dev/i2c-0`, ek paket yok), örnekleyici süreci, güç/enerji hesabı | sürücü **evet**, hesap gerekmez |
 | `calibrate_ina219.py` | Kalibrasyon, bilinen yüke karşı (T048) | **evet** |
 | `measure_energy.py` | Kart enerji ölçümü F2/P2, delta yöntemi (T049–T050) | **evet** |
-| `tests/` | 111 test — **hiçbiri kart istemez** (Prensip V) | gerekmez |
+| `tests/` | 149 test — **hiçbiri kart istemez** (Prensip V) | gerekmez |
+
+## Komut arayüzü
+
+En çok 16 kübitlik bir Ising problemi beş komutla yazılır ve mevcut çekirdekte
+koşar; yeni bitstream gerekmez. Komutların tanımı `komut.py`'nin başındadır,
+örnek: [ornekler/maxcut_halka4.qir](ornekler/maxcut_halka4.qir).
+
+```bash
+python -m agent.komut agent/ornekler/maxcut_halka4.qir --hedef csim   # kart gerekmez
+sudo python3 -m agent.komut program.qir --hedef kart --bit qir_20260920_d350605.bit
+```
+
+Açı taraması tek programda yazılır: her `EXPECT` bir koşumdur, `h` ve `J`
+yeniden kodlanmaz. En çok 8 kübitlik problem çekirdeğe birden çok kopya
+hâlinde yerleştirilir; koşum süresi aynı kalır, kuantalama hatası düşer
+(`encoder.HazirProblem`).
+
+⛔ Genel bir kuantum komut kümesi değildir: rastgele kapı dizisi koşulamaz.
+Sınıfı (`CLASS`) Qiskit'e karşı doğrulanmamış programın sonucu verilmez
+(NFR-ACC-5). Kayıtlı sınıflar `maxcut`, `ising`, `tsp`; kaydı
+`scripts/komut_dogrula.py --yaz` üretir. ⚠️ Kayıt **C-sim** içindir: komut
+arayüzü kartta henüz koşulmadı.
 
 ## Doğrulama hattı
 

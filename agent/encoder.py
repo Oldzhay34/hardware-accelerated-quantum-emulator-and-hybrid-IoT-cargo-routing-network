@@ -65,6 +65,12 @@ TOPLAM_YAZMA = PHASES_WORD + COST_WORD + 2 * BETA_WORD + 1   # 1095
 # sessizce kırpılırdı.
 OLCEK_PAYI = 1.001
 
+# Çekirdekte E ve ağırlıklı toplam `sum_t = ap_fixed<48,8,...,AP_SAT>`'tır:
+# |toplam| 128'de SESSİZCE doyar. 16 + 120 terimin hepsi ±1'e yakınsa toplam
+# 136'ya çıkabilir (25 Ara 2026'da C-sim'de görüldü: %2 hata). Ölçek, toplam
+# |katsayı|yı da bu sınırın altında tutar.
+TOPLAM_SINIRI = 127.0
+
 
 class AralikDisi(ValueError):
     """Madde H-3: bir katsayı Q1.17'ye sığmıyor. Sessizce doyurmak yerine atılır."""
@@ -129,19 +135,24 @@ def faz_worda(aci_carpani: float) -> int:
 # Ölçekleme protokolü (maddeler H-1, H-2, H-6)
 # =========================================================================
 def olcek_bul(h: Sequence[float], J: Sequence[Sequence[float]]) -> float:
-    """`S = 1.001 * max(|h|, |J|)` — yalnız `a < b` üçgeni sayılır.
+    """`S = max(1.001 * max|c|, sum|c| / 127)` — yalnız `a < b` üçgeni sayılır.
+
+    İkinci terim yalnız çok yoğun ve eşit katsayılı problemlerde devreye girer;
+    TSP referansında sum|c|/S = 23,8'dir ve ölçek değişmez.
 
     Hepsi sıfırsa `S = 1.0` döner (bölme yok, yol aynı kalır).
     """
-    enb = 0.0
+    enb = toplam = 0.0
     for v in h:
         enb = max(enb, abs(v))
+        toplam += abs(v)
     for a in range(N_QUBITS):
         for b in range(a + 1, N_QUBITS):
             enb = max(enb, abs(J[a][b]))
+            toplam += abs(J[a][b])
     if enb == 0.0:
         return 1.0
-    return OLCEK_PAYI * enb
+    return max(OLCEK_PAYI * enb, toplam / TOPLAM_SINIRI)
 
 
 def olcekle(h: Sequence[float], J: Sequence[Sequence[float]], S: float):
@@ -332,3 +343,55 @@ def kosum_kodla(h: Sequence[float],
         betalar=list(betalar),
         doyma_uyarilari=uyarilar,
     )
+
+
+class HazirProblem(object):
+    """Bir problem, çok açı: `cost` bir kez, `phases` her açı takımında kodlanır.
+
+    n = 16 için `kosum_kodla` ile **bit bit aynı** word'leri üretir (testli),
+    fazları numpy ile hesaplar.
+
+    KOPYALAMA (n <= 8): problem 16 kübite floor(16/n) kez yan yana yazılır ve
+    ölçek kopya sayısına bölünür (ayrık kopyalarda <H> toplamdır, ortalama tek
+    kopyanınkidir). Boş bırakılan kübitlerde aynı genlik 2^(16-n) kez tekrar
+    eder; kuantalama hatası da aynen tekrarlanır ve ortalamayla azalmaz.
+    Koşum süresi değişmez: çekirdek her zaman 16 kübitlik durumu işler.
+    """
+
+    def __init__(self, n, h, J):
+        import numpy as np
+        self._np = np
+        if not 1 <= n <= N_QUBITS:
+            raise AralikDisi("n={} aralik disi [1, {}]".format(n, N_QUBITS))
+        self.kopya = N_QUBITS // n
+        H = [0.0] * N_QUBITS
+        JJ = [[0.0] * N_QUBITS for _ in range(N_QUBITS)]
+        for c in range(self.kopya):
+            for a in range(n):
+                H[c * n + a] = float(h[a])
+                for b in range(a + 1, n):
+                    JJ[c * n + a][c * n + b] = float(J[a][b])
+        self.S = olcek_bul(H, JJ)
+        self.cost = cost_dizisi(*olcekle(H, JJ, self.S))
+        self._c = np.array(H + [v for satir in JJ for v in satir])
+
+    def kodla(self, gammalar, betalar):
+        np = self._np
+        p = len(gammalar)
+        if not 1 <= p <= P_MAX or len(betalar) != p:
+            raise AralikDisi("gamma={}, beta={}: esit ve [1, {}] icinde olmali"
+                             .format(p, len(betalar), P_MAX))
+        with np.errstate(over="ignore", invalid="ignore"):
+            t = np.fmod(np.outer(-np.asarray(gammalar, dtype=float), self._c)
+                        / TAU, 1.0)
+        if not np.isfinite(t).all():
+            raise AralikDisi("faz carpani sonlu degil")
+        t[t < 0.0] += 1.0
+        phases = np.zeros(PHASES_WORD, dtype=np.uint32)
+        phases[:p * COST_WORD] = (np.rint(t * PHASE_SCALE).astype(np.int64)
+                                  % PHASE_SCALE).ravel()
+        c, s, uyarilar = beta_dizileri(betalar)
+        return KodlanmisKosum(cost=self.cost, phases=phases, cos_beta=c,
+                              sin_beta=s, p=p, olcek=self.S / self.kopya,
+                              gammalar=list(gammalar), betalar=list(betalar),
+                              doyma_uyarilari=uyarilar)

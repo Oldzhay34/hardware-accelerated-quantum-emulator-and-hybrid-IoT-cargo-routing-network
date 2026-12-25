@@ -590,6 +590,38 @@ kapısı olmasaydı bu hata enerji sonuçlarına sessizce girerdi.*
 
 ---
 
+## 15. Kodlayıcı ölçeği toplamı sınırlamıyordu — yoğun problemde sessiz doyma (2026-12-25, FR-HW-10)
+
+**Belirti**: Yok; çekirdek hata vermez. Komut arayüzü sınanırken, 136
+katsayının hepsi eşit olan 16 kübitlik problemde C-sim beklenen değeri 116,00
+verdi, doğrusu 120,01 (katsayı toplamının %2,95'i kadar sapma).
+
+**Neden**: Ölçek yalnız **en büyük** katsayıyı 1'in altına indiriyordu.
+Çekirdekte toplam `ap_fixed<48,8,…,AP_SAT>`'tır ve 128'de doyar; 136 eşit
+terimin toplamı bunu aşar.
+
+**Etkisi**: Önceki ölçümler **etkilenmedi**. TSP referansında ölçekli toplam
+23,8'dir, sınırın çok altındadır; ölçeği ve register word'leri değişmedi.
+
+**Düzeltme**: `encoder.olcek_bul` toplam |katsayı|yı da 127'nin altında tutar.
+Aynı problemde sapma %0,07'ye indi. Problem `scripts/komut_dogrula.py`'ye
+(`esit_n16`) ve birim testine eklendi. Çekirdek değişmedi.
+
+**Aynı sınamada bulunan ikinci zayıflık**: 16'dan az kübitli problemde boş
+kübitler aynı genliği 2^(16−n) kez tekrarlar; kuantalama hatası da aynen
+tekrarlanır ve ortalamayla azalmaz. 300 rastgele programda en büyük sapma
+%1,11 idi (n = 2–5). n ≤ 8 problemler artık birden çok kopya hâlinde
+yerleştiriliyor; aynı 300 programda en büyük sapma %0,07.
+
+**Kanıt**: C-sim (kart değil), bağımsız numpy statevector'e karşı, commit
+öncesi teşhis koşusu. Kalıcı kayıt: `docs/measurements/komut-dogrulama_*.json`.
+
+**Rapor için ders**: *Tek bir iş yüküyle (TSP) doğrulanan kodlayıcı, o iş
+yükünün hiç uğramadığı bir sınırı gizleyebilir. Yeni problem sınıfı, yeni
+doğrulama gerektirir (NFR-ACC-5).*
+
+---
+
 ## Hataları ne yakaladı — rapor için çapraz bakış
 
 | Mekanizma | Yakaladığı |
@@ -606,6 +638,7 @@ kapısı olmasaydı bu hata enerji sonuçlarına sessizce girerdi.*
 | **Kuyruğa bakmak** (medyan değil p99/maks) | 11 |
 | **Aynı şeyi iki bağımsız yoldan hesaplayıp tutarsızlığın peşine düşmek** | 13 |
 | **Ön kayıtlı kalibrasyon kapısı** (bilinen yük, < %5) | 14 |
+| **Sınır durumunu bilerek zorlamak** (rastgele ve uç problemler) | 15 |
 
 **Rapora girecek genel sonuç**: Çekirdeğin kendisinde hata kalmadı, çünkü
 her aşamada (C-sim → RTL → kart) bir altın referansa **bit düzeyinde**
